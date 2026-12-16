@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WKA Quiz</title>
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WKA Quiz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--card:light-dark(#f3f4f6,#181c23);--ink:light-dark(#0e1116,#f2f3f5);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e2e5ea,#272c35);--sm:#0a5cff;--km:#e6261f;--ok:#00a05a;--bad:#e6261f;--acc:#ffb400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:34px;line-height:1.05;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:28px 0 10px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:15px}
+button,.btn{font:inherit;border:0;border-radius:14px;min-height:48px;padding:12px 16px;cursor:pointer;color:inherit;background:var(--card);text-align:left;width:100%;display:block;text-decoration:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.step button:not(.primary){border:2px solid var(--line);background:var(--bg);text-align:center}
+.primary{background:var(--ink);color:var(--bg);font-weight:600;text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{width:auto;min-height:40px;padding:8px 14px;border-radius:999px;font-size:15px;border:2px solid var(--line);background:transparent}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tile{border-radius:18px;padding:16px;color:#fff;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-size:40px;line-height:1}.tile div{hyphens:auto;overflow-wrap:anywhere}
+.tile.sm{background:var(--sm)}.tile.km{background:var(--km)}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff;margin-right:6px}
+.tag.SM{background:var(--sm)}.tag.KM{background:var(--km)}.tag.k{background:var(--card);color:var(--ink)}
+.q{font-size:21px;line-height:1.35;font-weight:600;margin:14px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid transparent}
+.opt span:first-child{font-weight:700;color:var(--mute);flex:none;width:1.2em}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.num{display:flex;gap:10px;align-items:center}
+.num input{flex:1;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.num span{color:var(--mute)}
+.fb{margin-top:16px;padding:16px;border-radius:16px;background:var(--card);border-left:6px solid var(--ok)}
+.fb.bad{border-left-color:var(--bad)}
+.fb strong{display:block;font-size:19px;margin-bottom:6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:transparent;border-radius:0;text-align:center;font-size:14px;min-height:56px;color:var(--mute)}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+.step{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--card);margin:10px 0}
+.step i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:700}
+.step.done i{background:var(--ok)}
+textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);height:110px}
+.list{display:grid;gap:6px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--card);font-size:15px}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+</style>
+</head>
+<body>
+<main>
+  <section id="v-home">
+    <h1>WKA Quiz</h1>
+    <p class="mute">Kurze Verständnisfragen zu Strömungs- und Kolbenmaschinen. Falsche Antworten kommen öfter wieder.</p>
+    <div class="hero" id="hero"></div>
+    <button class="primary" id="start">Übung starten</button>
+    <h2>Teil</h2>
+    <div class="chips" id="f-part"></div>
+    <h2>Fragetyp</h2>
+    <div class="chips" id="f-kind"></div>
+    <p class="mute" id="pool"></p>
+  </section>
+
+  <section id="v-quiz" class="hidden">
+    <div id="qhead"></div>
+    <div class="q" id="qtext"></div>
+    <div id="qbody"></div>
+    <div id="fb"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="home2">Zurück</button>
+      <button class="primary hidden" id="next">Nächste Frage</button>
+    </div>
+  </section>
+
+  <section id="v-stats" class="hidden">
+    <h1>Fortschritt</h1>
+    <p class="mute" id="st-sum"></p>
+    <h2>Am häufigsten falsch</h2>
+    <div class="list" id="st-bad"></div>
+    <h2>Nach Fragetyp</h2>
+    <div class="list" id="st-kind"></div>
+    <button style="margin-top:24px" id="reset">Fortschritt zurücksetzen</button>
+  </section>
+
+  <section id="v-push" class="hidden">
+    <h1>Mitteilungen</h1>
+    <p class="mute">So kommen tagsüber Fragen als Mitteilung aufs iPhone. Tippst du eine an, öffnet sich genau diese Frage.</p>
+    <div class="step" id="s1"><i>1</i><div><b>Zum Home-Bildschirm hinzufügen</b><p class="mute">In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“. Danach die App vom Home-Bildschirm aus öffnen.</p></div></div>
+    <div class="step" id="s2"><i>2</i><div style="flex:1"><b>Mitteilungen erlauben</b><p class="mute" id="s2t">Erzeugt deinen persönlichen Abo-Code.</p><button class="primary" id="subscribe">Mitteilungen erlauben</button></div></div>
+    <div class="step" id="s3"><i>3</i><div style="flex:1"><b>Abo-Code bei GitHub hinterlegen</b>
+      <p class="mute">Code kopieren, dann bei GitHub ein Secret mit dem Namen <b>PUSH_CONFIG</b> anlegen und den Code als Wert einfügen.</p>
+      <textarea id="code" readonly placeholder="Erscheint nach Schritt 2"></textarea>
+      <div class="row" style="margin-top:8px"><button id="copy">Code kopieren</button><a class="btn primary" id="ghlink" target="_blank" rel="noopener" href="https://github.com/derInge00/wka-quiz/settings/secrets/actions/new">Secret anlegen</a></div>
+    </div></div>
+    <div class="step" id="s4"><i>4</i><div style="flex:1"><b>Testfrage schicken</b>
+      <p class="mute">Bei GitHub auf „Run workflow“ tippen. Nach ca. einer Minute sollte eine Frage ankommen. Danach kommen Fragen automatisch um 9, 11, 13, 15, 17, 19 und 21 Uhr.</p>
+      <a class="btn primary" target="_blank" rel="noopener" href="https://github.com/derInge00/wka-quiz/actions/workflows/push.yml">Testfrage auslösen</a>
+    </div></div>
+    <p class="mute" id="pmsg"></p>
+  </section>
+</main>
+<nav>
+  <button data-v="home" aria-current="page">Lernen</button>
+  <button data-v="stats">Fortschritt</button>
+  <button data-v="push">Mitteilungen</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: Lernfrage senden
+
+on:
+  schedule:
+    # stündlich zwischen 6 und 20 Uhr UTC; das Skript sendet nur zu den Stunden aus config.json (Ortszeit Berlin)
+    - cron: '2 6-20 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Sofort eine Testfrage senden (unabhängig von der Uhrzeit)'
+        type: boolean
+        default: true
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/send-push.mjs
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+          FORCE: ${{ inputs.force || 'false' }}

@@ -1,0 +1,12 @@
+{
+  "name": "wka-quiz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-questions.cjs",
+    "send": "node scripts/send-push.mjs"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
