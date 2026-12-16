@@ -1,4 +1,4 @@
-const CACHE = 'wka-quiz-v1';
+const CACHE = 'wka-quiz-v2';
 const FILES = ['./', 'index.html', 'app.js', 'questions.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

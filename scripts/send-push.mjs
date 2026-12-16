@@ -10,12 +10,14 @@ const raw = process.env.PUSH_CONFIG;
 if (!raw) { console.log('Secret PUSH_CONFIG fehlt, nichts zu tun.'); process.exit(0); }
 const pc = JSON.parse(raw);
 
-// Lokale Stunde in der Zeitzone
+// Lokale Uhrzeit in der Zeitzone -> Sende-Slot (von, von+intervall, ..., bis)
 const now = new Date();
-const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: cfg.zeitzone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', hourCycle:'h23'}).formatToParts(now).map(p => [p.type, p.value]));
-const hour = +parts.hour;
-const slot = cfg.stunden.indexOf(hour);
-if (slot < 0 && !force) { console.log(`Stunde ${hour} ist kein Sendezeitpunkt.`); process.exit(0); }
+const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: cfg.zeitzone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(now).map(p => [p.type, p.value]));
+const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const nowMin = +parts.hour * 60 + +parts.minute, von = toMin(cfg.von), bis = toMin(cfg.bis), iv = cfg.intervall_minuten;
+const slotsPerDay = Math.floor((bis - von) / iv) + 1;
+const slot = nowMin >= von && nowMin < bis + iv ? Math.min(slotsPerDay - 1, Math.floor((nowMin - von) / iv)) : -1;
+if (slot < 0 && !force) { console.log(`${parts.hour}:${parts.minute} liegt außerhalb ${cfg.von}–${cfg.bis}.`); process.exit(0); }
 
 // Gleiche Hilfsfunktionen wie in app.js
 function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
@@ -24,7 +26,7 @@ function shuffled(n, r){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){cons
 
 // Fortlaufender Zähler: alle Fragen kommen einmal dran, bevor sich eine wiederholt
 const day = Math.floor(Date.UTC(+parts.year, +parts.month - 1, +parts.day) / 864e5);
-const counter = day * cfg.stunden.length + (slot < 0 ? Math.floor(Math.random() * 1e6) : slot);
+const counter = day * slotsPerDay + (slot < 0 ? Math.floor(Math.random() * 1e6) : slot);
 const cycle = Math.floor(counter / Q.length);
 const perm = shuffled(Q.length, rng(hash('zyklus' + cycle)));
 const q = Q[perm[counter % Q.length]];

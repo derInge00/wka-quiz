@@ -13,5 +13,5 @@ Lern-App (PWA) für die Klausur „Wärmekraft- und Arbeitsmaschinen“: kurze V
 
 ## Anpassen
 
-- Uhrzeiten: `config.json` → `stunden` (Ortszeit Berlin, zwischen 7 und 21 Uhr möglich).
+- Uhrzeiten: `config.json` → `von`, `bis`, `intervall_minuten` (Ortszeit Berlin; der Workflow läuft alle 30 Minuten zwischen ca. 7 und 21:30 Uhr).
 - Fragen: `src/questions.src.cjs` bearbeiten, dann `npm run build` (erzeugt `questions.json`).

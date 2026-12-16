@@ -1,5 +1,7 @@
 {
   "zeitzone": "Europe/Berlin",
-  "stunden": [9, 11, 13, 15, 17, 19, 21],
+  "von": "09:00",
+  "bis": "21:00",
+  "intervall_minuten": 30,
   "app_url": "https://deringe00.github.io/wka-quiz/"
 }

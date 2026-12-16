@@ -2,8 +2,8 @@ name: Lernfrage senden
 
 on:
   schedule:
-    # stündlich zwischen 6 und 20 Uhr UTC; das Skript sendet nur zu den Stunden aus config.json (Ortszeit Berlin)
-    - cron: '2 6-20 * * *'
+    # alle 30 Minuten zwischen 6 und 20:32 Uhr UTC; das Skript prüft das Zeitfenster aus config.json (Ortszeit Berlin)
+    - cron: '2,32 6-20 * * *'
   workflow_dispatch:
     inputs:
       force:
